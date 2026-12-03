@@ -12,8 +12,15 @@ self.onmessage=async function(event){
  const m=event.data;
  try{
   if(m.type==='init'){
-   const z=await JSZip.loadAsync(m.reference,{base64:true});reference=E.loadReference(JSON.parse(await z.file('reference.json').async('string')));
+   let ref;
+   if(m.referenceObject)ref=m.referenceObject;
+   else{const z=await JSZip.loadAsync(m.reference,{base64:true});ref=JSON.parse(await z.file('reference.json').async('string'));}
+   reference=E.loadReference(ref);
    send('initialized',{reference:referenceInfo()});return;
+  }
+  if(m.type==='exportReference'){
+   const hn=reference.hnMaster;
+   send('referenceExport',{data:{masterHeaders:reference.masterHeaders,masterRows:reference.masterRows,masterSource:reference.masterSource,history:reference.history,ambiguous:reference.ambiguous,historySource:reference.historySource,hn:hn?{headers:hn.headers,rows:hn.rows,source:hn.source}:null}});return;
   }
   if(m.type==='import'){
    progress(8,'กำลังตรวจรูปแบบไฟล์และอ่านหัวตาราง');await new Promise(r=>setTimeout(r,0));

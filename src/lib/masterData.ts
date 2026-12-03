@@ -31,7 +31,7 @@ export interface MasterImport {
 }
 
 /** ชื่อหัวคอลัมน์ในชีต master → ฟิลด์ใน master_debtor */
-const HEADERS = {
+export const HEADERS = {
   gl_key: 'GL&Cus.&sp.gl',
   right_code: 'รหัสประเภทลูกหนี้สิทธิ',
   right_name: 'ประเภทลูกหนี้สิทธิ',
@@ -51,7 +51,7 @@ const HEADERS = {
   unit_name: 'ชื่อหน่วยงาน',
   due_days: 'Due',
 } as const
-type Field = keyof typeof HEADERS
+export type Field = keyof typeof HEADERS
 
 const text = (v: Cell) => String(v ?? '').replace(/\s+/g, ' ').trim()
 const str = (v: Cell): string | null => text(v) || null
