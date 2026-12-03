@@ -4,6 +4,7 @@ import FilterBar from './FilterBar'
 import { PAGES, type PageKey } from './NavMenu'
 import PivotPage from '../pages/PivotPage'
 import DashboardPage from '../pages/DashboardPage'
+import AnalyzerPage from '../pages/AnalyzerPage'
 const UploadPanel = lazy(() => import('./UploadPanel'))
 import { zdData } from '../lib/zdData'
 import type { ImportResult } from '../lib/importData'
@@ -38,12 +39,12 @@ export default function AppLayout() {
   return (
     <div className="min-h-screen">
       <Navbar page={page} uploadOpen={uploadOpen} onUpload={() => setUploadOpen(v => !v)} />
-      <main className={`page page-${page}`}>
+      {page === 'analyzer' ? <AnalyzerPage /> : <main className={`page page-${page}`}>
         {uploadOpen && <Suspense fallback={<p role="status">กำลังเปิดหน้านำเข้าไฟล์…</p>}><UploadPanel onApply={apply} onClose={() => setUploadOpen(false)} /></Suspense>}
         {data !== zdData && <div className="data-notice" role="status"><div><strong>กำลังใช้ไฟล์ที่อัปโหลด: {data.meta.source}</strong><span>ข้อมูลจะกลับเป็นชุดเดิมเมื่อรีเฟรช</span>{warnings.length > 0 && <ul>{warnings.map(w => <li key={w}>{w}</li>)}</ul>}</div><button type="button" className="btn-quiet" onClick={() => { setData(zdData); setWarnings([]); setFilters(emptyFilters()) }}>กลับไปใช้ข้อมูลเดิม</button></div>}
         <FilterBar records={data.records} filters={filters} onChange={setFilters} all={data.meta} shown={view.meta} />
         {page === 'pivot' ? <PivotPage data={view} /> : <DashboardPage data={view} />}
-      </main>
+      </main>}
     </div>
   )
 }

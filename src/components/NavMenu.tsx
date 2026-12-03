@@ -1,8 +1,9 @@
-export type PageKey = 'pivot' | 'dashboard'
+export type PageKey = 'pivot' | 'dashboard' | 'analyzer'
 
 export const PAGES: { key: PageKey; label: string }[] = [
   { key: 'pivot', label: 'ตารางหลัก' },
   { key: 'dashboard', label: 'Dashboard อายุลูกหนี้ ZD' },
+  { key: 'analyzer', label: 'ZD Analyzer' },
 ]
 
 export default function NavMenu({ page }: { page: PageKey }) {
