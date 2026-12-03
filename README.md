@@ -1,11 +1,12 @@
 # ลูกหนี้ ZD (AR Dashboard)
 
-เว็บแสดงลูกหนี้ค่ารักษาพยาบาลจากไฟล์ ZD ที่วิเคราะห์แล้ว มี 2 หน้า สลับด้วยแถบเมนูด้านบน (เก็บหน้าไว้ใน URL hash)
+เว็บแสดงลูกหนี้ค่ารักษาพยาบาลจากไฟล์ ZD ที่วิเคราะห์แล้ว มี 3 หน้า สลับด้วยแถบเมนูด้านบน (เก็บหน้าไว้ใน URL hash)
 
 | หน้า | hash | ไฟล์ |
 |---|---|---|
 | ตารางหลัก (pivot: สิทธิ › กลุ่มลูกหนี้ › หน่วยงาน × ช่วงอายุ) | `#pivot` (หน้าแรก) | `src/pages/PivotPage.tsx` |
 | Dashboard อายุลูกหนี้ ZD | `#dashboard` | `src/pages/DashboardPage.tsx` |
+| ZD Analyzer (สร้างไฟล์วิเคราะห์จากไฟล์ดิบ SAP) | `#analyzer` | `src/pages/AnalyzerPage.tsx` ฝัง `public/zd-analyzer/` ผ่าน iframe |
 
 ## โครงสร้าง
 
@@ -100,3 +101,7 @@ npm run dev
 - รายการตัวเลือกปรับตามตัวกรองของอีกสองฟิลด์ (เลือกสิทธิแล้ว กลุ่มลูกหนี้/หน่วยงานจะเหลือเฉพาะที่เกี่ยวข้อง) พร้อมแสดงยอดเป็นล้านบาท
 - อัปโหลดไฟล์ใหม่หรือกด “กลับไปใช้ข้อมูลเดิม” จะล้างตัวกรองอัตโนมัติ ตัวกรองไม่ถูกบันทึกถาวร (รีเฟรชแล้วกลับเป็นไม่กรอง)
 - โค้ด: `src/lib/filter.ts` (ตรรกะกรอง), `src/components/FilterBar.tsx`, `src/styles/components/filter.css`
+
+## ZD Analyzer (`public/zd-analyzer/`)
+
+คัดลอกจาก `ZD_Analyzer.html` ตรง ๆ แล้วแยกเป็นไฟล์เพราะ CSP ของโปรเจกต์ไม่อนุญาต inline script / Blob worker: `index.html`, `analyzer.css`, `app.js` (หน้าจอ), `engine.js` (คำนวณ), `worker.js` (รันใน Web Worker), `jszip.min.js` (MIT) และ `reference.b64.txt` (master + ประวัติ ZZ ที่ฝังมากับไฟล์เดิม) ประมวลผลในเบราว์เซอร์ทั้งหมด ไม่ส่งข้อมูลออกนอกเครื่อง
