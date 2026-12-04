@@ -12,10 +12,8 @@ self.onmessage=async function(event){
  const m=event.data;
  try{
   if(m.type==='init'){
-   let ref;
-   if(m.referenceObject)ref=m.referenceObject;
-   else{const z=await JSZip.loadAsync(m.reference,{base64:true});ref=JSON.parse(await z.file('reference.json').async('string'));}
-   reference=E.loadReference(ref);
+   if(!m.referenceObject)throw new Error('ไม่ได้รับข้อมูลอ้างอิง');
+   reference=E.loadReference(m.referenceObject);
    send('initialized',{reference:referenceInfo()});return;
   }
   if(m.type==='exportReference'){
