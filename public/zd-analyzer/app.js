@@ -164,11 +164,7 @@ function handle(message){
  }
 }
 function hostSend(msg){window.parent.postMessage({zd:true,...msg},location.origin);}
-function loadEmbeddedReference(){
- fetch('reference.b64.txt').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.text();})
-  .then(text=>worker.postMessage({type:'init',reference:text.trim()}))
-  .catch(e=>error('โหลดข้อมูลอ้างอิงไม่สำเร็จ: '+e.message));
-}
+function missingReference(){error('ไม่พบข้อมูลอ้างอิง — เปิดหน้านี้จากเมนู ZD Analyzer ของระบบหลังล็อกอิน (ข้อมูลอ้างอิงเก็บในฐานข้อมูล ไม่ได้ฝังในไฟล์แล้ว)');}
 function init(){
  E.COLUMNS.forEach((name,c)=>$('searchColumn').append(new Option(name,String(c))));
  const embedded=/[?&]embed=1\b/.test(location.search)&&window.parent!==window;
@@ -177,14 +173,14 @@ function init(){
   worker=new Worker('worker.js');
   worker.onmessage=handle;worker.onerror=e=>{busy(false);error('โปรแกรมประมวลผลไม่สำเร็จ: '+e.message+' กรุณาเปิดไฟล์ใน Chrome หรือ Edge รุ่นปัจจุบัน');};
   if(embedded){
-   // หน้าแม่ (Project Control Center) ดึงข้อมูลอ้างอิงจากฐานข้อมูลแล้วส่งมาให้ — null = ยังไม่มีในฐานข้อมูล ใช้ชุดที่ฝังในไฟล์แทน
+   // หน้าแม่ (Project Control Center) ดึงข้อมูลอ้างอิงจากฐานข้อมูลแล้วส่งมาให้
    window.addEventListener('message',e=>{
     if(e.origin!==location.origin||e.source!==window.parent||!e.data||e.data.zd!==true)return;
-    if(e.data.type==='reference'){if(e.data.reference)worker.postMessage({type:'init',referenceObject:e.data.reference});else loadEmbeddedReference();}
+    if(e.data.type==='reference'){if(e.data.reference)worker.postMessage({type:'init',referenceObject:e.data.reference});else missingReference();}
     else if(e.data.type==='export')worker.postMessage({type:'exportReference'});
    });
    hostSend({type:'ready'});
-  }else loadEmbeddedReference();
+  }else missingReference();
  }catch(e){error('เปิดส่วนประมวลผลไม่ได้: '+e.message+' กรุณาเปิดด้วย Chrome หรือ Edge');}
 }
 $('chooseFile').onclick=()=>$('rawFile').click();$('rawFile').onchange=()=>choose($('rawFile').files[0]);

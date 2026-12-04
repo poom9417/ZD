@@ -32,7 +32,7 @@ export default function AnalyzerPage() {
       const r = await loadReference(setStatus)
       payload.current = r.payload
       setLoaded(r)
-      setFrameReady(true)
+      setFrameReady(r.payload !== null)
     } catch (e) { setError(msg(e, 'โหลดข้อมูลอ้างอิงไม่สำเร็จ')) }
     finally { setBusy(false); setStatus('') }
   }, [])
@@ -48,7 +48,7 @@ export default function AnalyzerPage() {
 
   useEffect(() => {
     if (dbConfigured) void refresh()
-    else { payload.current = null; setFrameReady(true); setAuth({ state: 'out' }) } // ไม่มีฐานข้อมูล: Analyzer ใช้ชุดที่ฝังในไฟล์
+    else { setAuth({ state: 'out' }); setError('ยังไม่ได้เชื่อมฐานข้อมูล (ไม่มี VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY ตอน build) — ZD Analyzer ต้องใช้ข้อมูลอ้างอิงจากฐานข้อมูล') }
   }, [refresh])
 
   // ข้อความจาก iframe: ready = ขอข้อมูลอ้างอิง, exported = ส่งข้อมูลอ้างอิงปัจจุบันกลับมาให้บันทึก
@@ -109,11 +109,11 @@ export default function AnalyzerPage() {
             <span role="status">
               {busy && status ? status
                 : loaded?.payload ? `ข้อมูลอ้างอิงจากฐานข้อมูล · master ${fmtInt(loaded.counts.master)} · ประวัติ ZZ ${fmtInt(loaded.counts.history)} · master ชดเชย ${fmtInt(loaded.counts.hn)}`
-                : loaded ? 'ฐานข้อมูลยังไม่มีประวัติ ZZ — ใช้ชุดที่ฝังในไฟล์ไปก่อน แล้วกด "บันทึกข้อมูลอ้างอิงลงฐานข้อมูล"'
+                : loaded ? 'ฐานข้อมูลยังไม่มี master หรือประวัติ ZZ — นำเข้าข้อมูลอ้างอิงให้ครบก่อน (ดู README หัวข้อ ZD Analyzer)'
                 : ''}
             </span>
             {loaded && !loaded.hnReadable && <span className="upload-error" role="alert">บัญชีนี้ไม่มีสิทธิ์อ่าน master ชดเชย (HN) — ผลจับคู่ HN จะไม่ครบ</span>}
-            {canWrite && <button type="button" className="btn-primary" disabled={busy} onClick={() => void save()}>บันทึกข้อมูลอ้างอิงลงฐานข้อมูล</button>}
+            {canWrite && loaded?.payload && <button type="button" className="btn-primary" disabled={busy} onClick={() => void save()}>บันทึกข้อมูลอ้างอิงลงฐานข้อมูล</button>}
             <button type="button" className="btn-quiet" disabled={busy} onClick={() => void logout()}>ออกจากระบบ</button>
           </div>
         )}
