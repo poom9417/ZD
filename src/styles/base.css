@@ -4,3 +4,13 @@ body { margin: 0; background: var(--color-ground); color: var(--color-ink); font
 .page-header h1 { margin: 0; font-size: 24px; font-weight: 600; }
 .page-header p { margin: 8px 0 20px; font-size: 14px; color: var(--color-muted); overflow-wrap: anywhere; }
 @media (max-width: 560px) { .page { padding: 20px 12px 32px; } .page-header h1 { font-size: 21px; } }
+
+/* หน้า ZD Analyzer: แถบสถานะข้อมูลอ้างอิง + iframe เต็มพื้นที่ที่เหลือใต้แถบเมนู (navbar สูงอย่างน้อย 64px) */
+.analyzer-wrap { display: flex; flex-direction: column; height: calc(100vh - 65px); min-height: 640px; background: var(--color-ground); }
+.analyzer-bar { padding: 8px 20px; border-bottom: 1px solid var(--color-line); background: #fff; font-size: 0.875rem; }
+.analyzer-bar:empty { display: none; }
+.analyzer-bar p { margin: 4px 0 0; }
+.analyzer-bar .upload-fields { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.analyzer-bar span, .analyzer-bar p, .analyzer-bar label { font-family: var(--font-sans); }
+.analyzer-frame { display: block; flex: 1; width: 100%; min-height: 0; border: 0; background: var(--color-ground); }
+@media (max-width: 700px) { .analyzer-wrap { height: calc(100vh - 110px); } }

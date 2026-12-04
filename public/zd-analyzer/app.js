@@ -136,6 +136,7 @@ function openEdit(r,override){
 function handle(message){
  const m=message.data;
  if(m.type==='initialized'){state.initialized=true;renderReference(m.reference);busy(false);controls();return;}
+ if(m.type==='referenceExport'){hostSend({type:'exported',data:m.data});return;}
  if(m.type==='progress'){$('progressText').textContent=m.label;$('progress').value=m.percent;$('progressPct').textContent=m.percent+'%';return;}
  if(m.type==='loaded'){
   const changedSource=state.source!==m.source;state.hasData=true;state.source=m.source;state.total=m.count;state.settings=m.settings;state.modified=m.modified;state.pending=null;
@@ -162,15 +163,28 @@ function handle(message){
   error(m.message+(state.hasData?' · ตารางที่แสดงยังเป็นผลคำนวณล่าสุดที่สำเร็จ':''));return;
  }
 }
+function hostSend(msg){window.parent.postMessage({zd:true,...msg},location.origin);}
+function loadEmbeddedReference(){
+ fetch('reference.b64.txt').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.text();})
+  .then(text=>worker.postMessage({type:'init',reference:text.trim()}))
+  .catch(e=>error('โหลดข้อมูลอ้างอิงไม่สำเร็จ: '+e.message));
+}
 function init(){
  E.COLUMNS.forEach((name,c)=>$('searchColumn').append(new Option(name,String(c))));
- if(/[?&]embed=1\b/.test(location.search))document.documentElement.classList.add('embed');
+ const embedded=/[?&]embed=1\b/.test(location.search)&&window.parent!==window;
+ if(embedded)document.documentElement.classList.add('embed');
  try{
   worker=new Worker('worker.js');
   worker.onmessage=handle;worker.onerror=e=>{busy(false);error('โปรแกรมประมวลผลไม่สำเร็จ: '+e.message+' กรุณาเปิดไฟล์ใน Chrome หรือ Edge รุ่นปัจจุบัน');};
-  fetch('reference.b64.txt').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.text();})
-   .then(text=>worker.postMessage({type:'init',reference:text.trim()}))
-   .catch(e=>error('โหลดข้อมูลอ้างอิงไม่สำเร็จ: '+e.message));
+  if(embedded){
+   // หน้าแม่ (Project Control Center) ดึงข้อมูลอ้างอิงจากฐานข้อมูลแล้วส่งมาให้ — null = ยังไม่มีในฐานข้อมูล ใช้ชุดที่ฝังในไฟล์แทน
+   window.addEventListener('message',e=>{
+    if(e.origin!==location.origin||e.source!==window.parent||!e.data||e.data.zd!==true)return;
+    if(e.data.type==='reference'){if(e.data.reference)worker.postMessage({type:'init',referenceObject:e.data.reference});else loadEmbeddedReference();}
+    else if(e.data.type==='export')worker.postMessage({type:'exportReference'});
+   });
+   hostSend({type:'ready'});
+  }else loadEmbeddedReference();
  }catch(e){error('เปิดส่วนประมวลผลไม่ได้: '+e.message+' กรุณาเปิดด้วย Chrome หรือ Edge');}
 }
 $('chooseFile').onclick=()=>$('rawFile').click();$('rawFile').onchange=()=>choose($('rawFile').files[0]);
